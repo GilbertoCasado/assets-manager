@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rebalanceador de Carteira - Assets Manager</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #222;
+      --primary: #0b74de;
+      --primary-hover: #0961b9;
+      --danger: #dc2626;
+      --success: #059669;
+      --border: #e5e7eb;
+      --shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    body {
+      font-family: Inter, system-ui, Arial;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0 16px 80px;
+    }
+
+    h1 { margin-top: 24px; text-align: center; }
+
+    .menu {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 30px auto;
+      max-width: 1100px;
+    }
+
+    .menu-btn {
+      padding: 12px 24px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-btn:hover {
+      background: #f9fafb;
+      transform: translateY(-1px);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin: 20px auto;
+      max-width: 800px;
+    }
+
+    .card-full { max-width: 1100px; }
+
+    .flash-messages {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .flash {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        font-weight: 500;
+        animation: fadeIn 0.3s ease-out;
+    }
+    .flash-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .flash-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .form-group { margin-bottom: 20px; position: relative; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; color: #4b5563; }
+    
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 116, 222, 0.1);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: #047857; }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: #eff6ff; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 10px;
+      text-align: left;
+    }
+    th { background: #f9fafb; font-weight: 600; color: #374151; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 24px; }
+    .col { flex: 1; min-width: 300px; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .badge-rf { background: #dcfce7; color: #166534; }
+    .badge-rv { background: #dbeafe; color: #1e40af; }
+
+    .row-acoes-br { background-color: #f0f9ff !important; }
+    .row-acoes-us { background-color: #ecfdf5 !important; }
+    .row-fiis { background-color: #faf5ff !important; }
+    .row-cripto { background-color: #fff7ed !important; }
+    .row-renda-fixa { background-color: #fefce8 !important; }
+
+    .summary-box {
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+        padding: 20px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        margin: 20px auto;
+        max-width: 1100px;
+    }
+    .summary-item h4 { margin: 0; color: #6b7280; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .summary-item p { margin: 8px 0 0; font-size: 20px; font-weight: 800; color: #111827; }
+
+    #tickerSuggestions {
+        position: absolute;
+        width: 100%;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        box-shadow: var(--shadow);
+        z-index: 100;
+        max-height: 200px;
+        overflow-y: auto;
+        display: none;
+    }
+    .suggestion-item {
+        padding: 10px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    .suggestion-item:hover { background: #f9fafb; }
+    .suggestion-symbol { font-weight: bold; color: var(--primary); }
+    .suggestion-name { font-size: 12px; color: #6b7280; display: block; }
+
+    .loader {
+        width: 18px; height: 18px; border: 2px solid #FFF; border-bottom-color: var(--primary);
+        border-radius: 50%; display: none; box-sizing: border-box; animation: rotation 1s linear infinite;
+        position: absolute; right: 12px; top: 38px;
+    }
+    @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .flyout-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4); z-index: 1000; display: none;
+        backdrop-filter: blur(2px);
+    }
+    .flyout {
+        position: fixed; top: 0; right: -450px; width: 450px; height: 100%;
+        background: #fff; z-index: 1001; box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+        transition: right 0.3s ease-out; padding: 30px; box-sizing: border-box;
+        overflow-y: auto;
+    }
+    .flyout.active { right: 0; }
+    .flyout-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .flyout-close { cursor: pointer; font-size: 24px; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>📊 Rebalanceador de Carteira</h1>
+
+  <div class="flash-messages">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <div class="menu">
+    <button class="menu-btn" onclick="toggleFlyout('flyoutAporte')">💰 Configurar Aporte</button>
+    <button class="menu-btn" onclick="toggleFlyout('flyoutInvestimento')">➕ Novo Ativo</button>
+  </div>
+
+  {% if result %}
+  <div class="summary-box">
+      <div class="summary-item">
+          <h4>Patrimônio Atual</h4>
+          <p>R$ {{ "{:,.2f}".format(result.resumo.total_atual) }}</p>
+      </div>
+      <div class="summary-item">
+          <h4>Aporte Configurado</h4>
+          <p>R$ {{ "{:,.2f}".format(result.resumo.aporte) }}</p>
+      </div>
+      <div class="summary-item">
+          <h4>Total Após Aporte</h4>
+          <p>R$ {{ "{:,.2f}".format(result.resumo.total_futuro) }}</p>
+      </div>
+      {% if config.aporte > 0 %}
+      <div class="summary-item" style="display: flex; align-items: center;">
+          <form action="{{ url_for('main.consolidate_aporte') }}" method="post">
+            <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Isso atualizará as quantidades/valores dos seus ativos com base na sugestão. Deseja continuar?')">✅ Consolidar Aporte</button>
+          </form>
+      </div>
+      {% endif %}
+  </div>
+  {% endif %}
+
+  {% if assets %}
+  <div class="card card-full">
+    <h3>📋 Detalhamento da Carteira</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Ativo</th>
+          <th>Qtd</th>
+          <th>Preço Unit.</th>
+          <th>Peso</th>
+          <th>Alvo %</th>
+          <th>Posição Atual</th>
+          <th>Sugestão de Aporte</th>
+          <th>Novo Total</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in result.assets %}
+        <tr class="{% if a.type == 'Ações BR' %}row-acoes-br{% elif a.type == 'Ações US' %}row-acoes-us{% elif a.type == 'Fiis' %}row-fiis{% elif a.type == 'cripto' %}row-cripto{% elif a.type == 'renda fixa' %}row-renda-fixa{% endif %}">
+          <td>
+            <span class="badge {{ 'badge-rf' if a.type == 'renda fixa' else 'badge-rv' }}">
+              {{ a.type }}
+            </span>
+          </td>
+          <td><strong>{{ a.name }}</strong></td>
+          <td>{{ a.quantity if a.type != 'renda fixa' else '-' }}</td>
+          <td>{{ "R$ {:,.2f}".format(a.price) if a.type != 'renda fixa' else '-' }}</td>
+          <td>{{ a.weight }}</td>
+          <td>{{ "{:.1%}".format(a.target_percent) }}</td>
+          <td>R$ {{ "{:,.2f}".format(a.current_value) }}</td>
+          <td style="color: #059669; font-weight: bold;">
+            {% if a.suggested_aporte > 0 %}
+                + R$ {{ "{:,.2f}".format(a.suggested_aporte) }}
+            {% else %}
+                -
+            {% endif %}
+          </td>
+          <td>R$ {{ "{:,.2f}".format(a.new_total) }}</td>
+          <td style="display: flex; gap: 5px;">
+            <button class="btn btn-sm btn-outline" onclick='openEditFlyout({{ a | tojson }})'>Editar</button>
+            <a href="{{ url_for('main.delete_asset', asset_id=a.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Tem certeza que deseja excluir este ativo?')">Excluir</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card card-full">
+      <div class="row">
+          <div class="col">
+              <h3 style="text-align: center;">Distribuição Atual</h3>
+              <canvas id="chartCurrent"></canvas>
+          </div>
+          <div class="col">
+              <h3 style="text-align: center;">Distribuição Alvo</h3>
+              <canvas id="chartTarget"></canvas>
+          </div>
+      </div>
+  </div>
+  {% endif %}
+
+  <!-- Overlay para todos os Flyouts -->
+  <div class="flyout-overlay" id="flyoutOverlay" onclick="closeAllFlyouts()"></div>
+
+  <!-- Flyout de Aporte -->
+  <div class="flyout" id="flyoutAporte">
+    <div class="flyout-header">
+        <h3>💰 Configurar Próximo Aporte</h3>
+        <span class="flyout-close" onclick="closeAllFlyouts()">&times;</span>
+    </div>
+    <form action="{{ url_for('main.update_aporte') }}" method="post">
+      <div class="form-group">
+        <label>Valor que deseja investir (R$)</label>
+        <input type="number" name="aporte" step="0.01" value="{{ config.aporte }}" placeholder="Ex: 1000.00">
+      </div>
+      <button type="submit" class="btn">Calcular Rebalanceamento</button>
+    </form>
+  </div>
+
+  <!-- Flyout de Novo Ativo -->
+  <div class="flyout" id="flyoutInvestimento">
+    <div class="flyout-header">
+        <h3>➕ Cadastrar Novo Ativo</h3>
+        <span class="flyout-close" onclick="closeAllFlyouts()">&times;</span>
+    </div>
+    <form action="{{ url_for('main.add_asset') }}" method="post" autocomplete="off">
+        <div class="form-group">
+          <label>Tipo de Ativo</label>
+          <select name="type" id="assetType" onchange="toggleFields()">
+            <option value="Ações BR">Ações BR</option>
+            <option value="Ações US">Ações US</option>
+            <option value="Fiis">Fiis</option>
+            <option value="cripto">cripto</option>
+            <option value="renda fixa">renda fixa</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nome (Ticker ou Descrição)</label>
+          <input type="text" name="name" id="assetName" placeholder="Ex: PETR4, AAPL, BTC" required>
+          <span id="tickerLoader" class="loader"></span>
+          <div id="tickerSuggestions"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Peso na Carteira (Objetivo 1-10)</label>
+          <input type="number" name="weight" min="1" max="10" value="5" required>
+          <small style="color: #6b7280; font-size: 12px;">Quanto maior o peso, maior a fatia deste ativo no rebalanceamento.</small>
+        </div>
+        
+        <div id="varFields">
+          <div class="form-group">
+            <label>Quantidade Atual</label>
+            <input type="number" name="quantity" step="0.00000001" value="0">
+          </div>
+        </div>
+
+        <div id="fixFields" style="display:none;">
+          <div class="form-group">
+            <label>Valor Total Aplicado (R$)</label>
+            <input type="number" name="value" step="0.01" value="0">
+          </div>
+        </div>
+
+        <button type="submit" class="btn">Cadastrar Investimento</button>
+    </form>
+  </div>
+
+  <!-- Flyout de Edição -->
+  <div class="flyout" id="editFlyout">
+    <div class="flyout-header">
+        <h3 id="editTitle">Editar Ativo</h3>
+        <span class="flyout-close" onclick="closeAllFlyouts()">&times;</span>
+    </div>
+    <form id="editForm" method="post">
+        <div class="form-group">
+            <label id="labelEditValue">Quantidade</label>
+            <input type="number" name="quantity" id="editQuantity" step="0.00000001" required>
+            <input type="number" name="value" id="editValue" step="0.01" style="display:none;">
+        </div>
+        <div class="form-group">
+            <label>Peso (Objetivo 1-10)</label>
+            <input type="number" name="weight" id="editWeight" min="1" max="10" required>
+        </div>
+        <button type="submit" class="btn" style="margin-top: 20px;">Salvar Alterações</button>
+    </form>
+  </div>
+
+  <script>
+    function toggleFlyout(id) {
+        document.getElementById('flyoutOverlay').style.display = 'block';
+        setTimeout(() => document.getElementById(id).classList.add('active'), 10);
+    }
+
+    function closeAllFlyouts() {
+        document.querySelectorAll('.flyout').forEach(f => f.classList.remove('active'));
+        setTimeout(() => document.getElementById('flyoutOverlay').style.display = 'none', 300);
+    }
+
+    function toggleFields() {
+      const type = document.getElementById('assetType').value;
+      const varFields = document.getElementById('varFields');
+      const fixFields = document.getElementById('fixFields');
+      if (type === 'renda fixa') {
+        varFields.style.display = 'none';
+        fixFields.style.display = 'block';
+      } else {
+        varFields.style.display = 'block';
+        fixFields.style.display = 'none';
+      }
+    }
+
+    function openEditFlyout(asset) {
+        document.getElementById('editTitle').innerText = `Editar ${asset.name}`;
+        document.getElementById('editForm').action = `/update_asset/${asset.id}`;
+        document.getElementById('editWeight').value = asset.weight;
+        
+        const qInput = document.getElementById('editQuantity');
+        const vInput = document.getElementById('editValue');
+        const label = document.getElementById('labelEditValue');
+
+        if (asset.type.toLowerCase() === 'renda fixa') {
+            qInput.style.display = 'none';
+            qInput.required = false;
+            vInput.style.display = 'block';
+            vInput.required = true;
+            vInput.value = asset.value;
+            label.innerText = 'Valor Total Aplicado (R$)';
+        } else {
+            vInput.style.display = 'none';
+            vInput.required = false;
+            qInput.style.display = 'block';
+            qInput.required = true;
+            qInput.value = asset.quantity;
+            label.innerText = 'Quantidade Atual';
+        }
+
+        toggleFlyout('editFlyout');
+    }
+
+    const assetNameInput = document.getElementById('assetName');
+    const suggestionsBox = document.getElementById('tickerSuggestions');
+    const tickerLoader = document.getElementById('tickerLoader');
+    let timeout = null;
+
+    assetNameInput.addEventListener('input', function() {
+        const query = this.value;
+        const type = document.getElementById('assetType').value;
+        if (type.toLowerCase() === 'renda fixa') {
+            suggestionsBox.style.display = 'none';
+            tickerLoader.style.display = 'none';
+            return;
+        }
+        clearTimeout(timeout);
+        if (query.length < 1) {
+            suggestionsBox.style.display = 'none';
+            tickerLoader.style.display = 'none';
+            return;
+        }
+        tickerLoader.style.display = 'block';
+        timeout = setTimeout(() => {
+            fetch(`{{ url_for('main.search_ticker') }}?q=${query}&type=${type}`)
+                .then(res => res.json())
+                .then(data => {
+                    tickerLoader.style.display = 'none';
+                    if (data.length > 0) {
+                        suggestionsBox.innerHTML = '';
+                        data.forEach(item => {
+                            const div = document.createElement('div');
+                            div.className = 'suggestion-item';
+                            div.innerHTML = `<span class="suggestion-symbol">${item.symbol}</span><span class="suggestion-name">${item.name} (${item.exchange})</span>`;
+                            div.onclick = () => { assetNameInput.value = item.symbol; suggestionsBox.style.display = 'none'; };
+                            suggestionsBox.appendChild(div);
+                        });
+                        suggestionsBox.style.display = 'block';
+                    } else { suggestionsBox.style.display = 'none'; }
+                })
+                .catch(() => { tickerLoader.style.display = 'none'; suggestionsBox.style.display = 'none'; });
+        }, 300);
+    });
+
+    document.addEventListener('click', (e) => { if (e.target !== assetNameInput) suggestionsBox.style.display = 'none'; });
+
+    {% if result %}
+    const data = {{ result.assets | tojson }};
+    const labels = data.map(a => a.name);
+    new Chart(document.getElementById('chartTarget'), {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{ data: data.map(a => a.new_total), backgroundColor: ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc949','#af7aa1','#ff9da7','#9c755f','#bab0ab'] }]
+      }
+    });
+    new Chart(document.getElementById('chartCurrent'), {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{ data: data.map(a => a.current_value), backgroundColor: ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc949','#af7aa1','#ff9da7','#9c755f','#bab0ab'] }]
+      }
+    });
+    {% endif %}
+  </script>
+</body>
+</html>
