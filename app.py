@@ -1,9 +1,9 @@
 import os
 import logging
 from flask import Flask
-from extensions import db
+from extensions import db, migrate, login_manager
 from routes import main_bp
-from services import migrate_from_json
+from models import User
 
 def create_app():
     app = Flask(__name__, template_folder="templates")
@@ -16,6 +16,12 @@ def create_app():
 
     # Inicializa Extensões
     db.init_app(app)
+    migrate.init_app(app, db, render_as_batch=True)
+    login_manager.init_app(app)
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.query.get(int(user_id))
 
     # Registra Blueprints
     app.register_blueprint(main_bp)
@@ -23,9 +29,8 @@ def create_app():
     # Logging
     logging.basicConfig(level=logging.INFO)
 
-    # Inicializa Banco e Migrações
+    # Inicializa Banco
     with app.app_context():
         db.create_all()
-        migrate_from_json()
 
     return app

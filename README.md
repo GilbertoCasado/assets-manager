@@ -1,9 +1,10 @@
-# 📊 ASSETS-MANAGER (v1.0)
+# 📊 ASSETS-MANAGER (v0.1)
 
 O **ASSETS-MANAGER** é uma ferramenta de rebalanceamento de carteira de investimentos desenvolvida em Python e Flask. Ele ajuda investidores a calcularem como distribuir novos aportes entre seus ativos (Ações, FIIs, Cripto, Renda Fixa) com base em pesos definidos, mantendo a estratégia de alocação de forma simples e eficiente.
 
 ## 🚀 Funcionalidades Principais
 - **Gestão de Ativos Diversificados:** Suporte para Ações (B3 e USA), FIIs, Criptomoedas e Renda Fixa.
+- **Cadastro Manual Ativos Diversificados:** Cadastro de Ações (B3 e USA), FIIs, Criptomoedas e Renda Fixa.
 - **Algoritmo de Rebalanceamento:** Cálculo automático de aportes baseado em pesos (objetivos) definidos pelo usuário.
 - **Consolidação de Aporte:** Atualização automática das posições da carteira após a realização dos investimentos sugeridos.
 - **Busca Integrada de Tickers:** Validação e busca de ativos em tempo real via Yahoo Finance API.

@@ -1,0 +1,15 @@
+class AssetType:
+    ACOES_BR = "Ações BR"
+    ACOES_US = "Ações US"
+    FIIS = "Fiis"
+    CRIPTO = "cripto"
+    RENDA_FIXA = "renda fixa"
+
+    @classmethod
+    def list_all(cls):
+        return [cls.ACOES_BR, cls.ACOES_US, cls.FIIS, cls.CRIPTO, cls.RENDA_FIXA]
+
+    @classmethod
+    def is_variable_income(cls, asset_type):
+        """Retorna True se o ativo for de renda variável (precisa de preço do Yahoo)."""
+        return asset_type != cls.RENDA_FIXA
