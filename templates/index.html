@@ -253,6 +253,10 @@
           <h4>Total Após Aporte</h4>
           <p>R$ {{ "{:,.2f}".format(result.resumo.total_futuro) }}</p>
       </div>
+      <div class="summary-item">
+          <h4>Câmbio (USD/BRL)</h4>
+          <p>R$ {{ "{:,.2f}".format(result.resumo.usd_rate) }}</p>
+      </div>
       {% if config.aporte > 0 %}
       <div class="summary-item" style="display: flex; align-items: center;">
           <form action="{{ url_for('main.consolidate_aporte') }}" method="post">
@@ -275,8 +279,8 @@
           <th>Preço Unit.</th>
           <th>Peso</th>
           <th>Alvo %</th>
-          <th>Posição Atual</th>
-          <th>Sugestão de Aporte</th>
+          <th>Posição (BRL)</th>
+          <th>Sugestão Aporte</th>
           <th>Novo Total</th>
           <th>Ações</th>
         </tr>
@@ -290,8 +294,14 @@
             </span>
           </td>
           <td><strong>{{ a.name }}</strong></td>
-          <td>{{ a.quantity if a.type != 'renda fixa' else '-' }}</td>
-          <td>{{ "R$ {:,.2f}".format(a.price) if a.type != 'renda fixa' else '-' }}</td>
+          <td>{{ "{:,.2f}".format(a.quantity) if a.type != 'renda fixa' else '-' }}</td>
+          <td>
+            {% if a.type != 'renda fixa' %}
+                {{ "US$ {:,.2f}".format(a.price_orig) if a.is_usd else "R$ {:,.2f}".format(a.price_orig) }}
+            {% else %}
+                -
+            {% endif %}
+          </td>
           <td>{{ a.weight }}</td>
           <td>{{ "{:.1%}".format(a.target_percent) }}</td>
           <td>R$ {{ "{:,.2f}".format(a.current_value) }}</td>
