@@ -335,6 +335,19 @@
           </div>
       </div>
   </div>
+
+  <div class="card card-full" style="margin-top: 20px;">
+      <h3 style="text-align: center;">Detalhamento por Classe de Ativo</h3>
+      <div style="text-align: center; margin-bottom: 20px;">
+          <label for="classSelector" style="display: inline-block; margin-right: 10px;">Filtrar por Classe:</label>
+          <select id="classSelector" style="width: auto; display: inline-block; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);">
+              <!-- Opções populadas pelo JS -->
+          </select>
+      </div>
+      <div style="width: 100%; max-width: 800px; margin: 0 auto;">
+          <canvas id="chartDetailed"></canvas>
+      </div>
+  </div>
   {% endif %}
 
   <!-- Overlay para todos os Flyouts -->
@@ -567,6 +580,70 @@
           }
       }
     });
+
+    // Lógica para o Gráfico de Barras Detalhado
+    const classSelector = document.getElementById('classSelector');
+    let detailedChart = null;
+
+    // Obter as classes únicas disponíveis na carteira
+    const uniqueClasses = [...new Set(data.map(item => item.type))];
+
+    if (classSelector && uniqueClasses.length > 0) {
+        uniqueClasses.forEach(cls => {
+            const option = document.createElement('option');
+            option.value = cls;
+            option.textContent = cls;
+            classSelector.appendChild(option);
+        });
+
+        function updateDetailedChart(selectedClass) {
+            const filteredData = data.filter(item => item.type === selectedClass);
+            const labels = filteredData.map(item => item.name);
+            const currentValues = filteredData.map(item => item.current_value);
+            const targetValues = filteredData.map(item => item.new_total);
+
+            if (detailedChart) {
+                detailedChart.destroy();
+            }
+
+            detailedChart = new Chart(document.getElementById('chartDetailed'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Valor Atual (R$)',
+                            data: currentValues,
+                            backgroundColor: '#0b74de',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Valor Após Aporte (R$)',
+                            data: targetValues,
+                            backgroundColor: '#059669',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        classSelector.addEventListener('change', (e) => {
+            updateDetailedChart(e.target.value);
+        });
+
+        // Inicializa o gráfico com a primeira classe disponível
+        updateDetailedChart(uniqueClasses[0]);
+    }
     {% endif %}
   </script>
 </body>
