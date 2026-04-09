@@ -257,7 +257,7 @@
           <h4>Câmbio (USD/BRL)</h4>
           <p>R$ {{ "{:,.2f}".format(result.resumo.usd_rate) }}</p>
       </div>
-      {% if config.aporte > 0 %}
+      {% if config and config.aporte > 0 %}
       <div class="summary-item" style="display: flex; align-items: center;">
           <form action="{{ url_for('main.consolidate_aporte') }}" method="post">
             <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Isso atualizará as quantidades/valores dos seus ativos com base na sugestão. Deseja continuar?')">✅ Consolidar Aporte</button>
@@ -349,7 +349,7 @@
     <form action="{{ url_for('main.update_aporte') }}" method="post">
       <div class="form-group">
         <label>Valor que deseja investir (R$)</label>
-        <input type="number" name="aporte" step="0.01" value="{{ config.aporte }}" placeholder="Ex: 1000.00">
+        <input type="number" name="aporte" step="0.01" value="{{ config.aporte if config else 0 }}" placeholder="Ex: 1000.00">
       </div>
       <button type="submit" class="btn">Calcular Rebalanceamento</button>
     </form>
@@ -520,19 +520,51 @@
 
     {% if result %}
     const data = {{ result.assets | tojson }};
-    const labels = data.map(a => a.name);
-    new Chart(document.getElementById('chartTarget'), {
-      type: 'pie',
-      data: {
-        labels: labels,
-        datasets: [{ data: data.map(a => a.new_total), backgroundColor: ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc949','#af7aa1','#ff9da7','#9c755f','#bab0ab'] }]
-      }
-    });
+    
+    // Função para agrupar dados por tipo
+    function groupByType(assets, key) {
+        return assets.reduce((acc, curr) => {
+            const type = curr.type;
+            if (!acc[type]) acc[type] = 0;
+            acc[type] += curr[key];
+            return acc;
+        }, {});
+    }
+
+    const groupedCurrent = groupByType(data, 'current_value');
+    const groupedTarget = groupByType(data, 'new_total');
+
+    const chartColors = ['#0b74de', '#059669', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#db2777'];
+
     new Chart(document.getElementById('chartCurrent'), {
       type: 'pie',
       data: {
-        labels: labels,
-        datasets: [{ data: data.map(a => a.current_value), backgroundColor: ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc949','#af7aa1','#ff9da7','#9c755f','#bab0ab'] }]
+        labels: Object.keys(groupedCurrent),
+        datasets: [{ 
+            data: Object.values(groupedCurrent), 
+            backgroundColor: chartColors 
+        }]
+      },
+      options: {
+          plugins: {
+              legend: { position: 'bottom' }
+          }
+      }
+    });
+
+    new Chart(document.getElementById('chartTarget'), {
+      type: 'pie',
+      data: {
+        labels: Object.keys(groupedTarget),
+        datasets: [{ 
+            data: Object.values(groupedTarget), 
+            backgroundColor: chartColors 
+        }]
+      },
+      options: {
+          plugins: {
+              legend: { position: 'bottom' }
+          }
       }
     });
     {% endif %}
