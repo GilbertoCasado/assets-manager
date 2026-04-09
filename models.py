@@ -32,7 +32,7 @@ class Asset(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
-            "type": self.type,
+            "type": self.type.title() if self.type else self.type,
             "name": self.name,
             "weight": self.weight,
             "quantity": self.quantity,

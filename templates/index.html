@@ -317,16 +317,16 @@
         </thead>
         <tbody>
           {% for a in result.assets %}
-          <tr class="{% if a.type == 'Ações BR' %}row-acoes-br{% elif a.type == 'Ações US' %}row-acoes-us{% elif a.type == 'Fiis' %}row-fiis{% elif a.type == 'cripto' %}row-cripto{% elif a.type == 'renda fixa' %}row-renda-fixa{% endif %}">
+          <tr class="{% if a.type == 'Ações BR' %}row-acoes-br{% elif a.type == 'Ações US' %}row-acoes-us{% elif a.type == 'Fiis' %}row-fiis{% elif a.type == 'Cripto' %}row-cripto{% elif a.type == 'Renda Fixa' %}row-renda-fixa{% endif %}">
             <td>
-              <span class="badge {{ 'badge-rf' if a.type == 'renda fixa' else 'badge-rv' }}">
+              <span class="badge {{ 'badge-rf' if a.type == 'Renda Fixa' else 'badge-rv' }}">
                 {{ a.type }}
               </span>
             </td>
             <td><strong>{{ a.name }}</strong></td>
-            <td>{{ "{:,.2f}".format(a.quantity) if a.type != 'renda fixa' else '-' }}</td>
+            <td>{{ "{:,.2f}".format(a.quantity) if a.type != 'Renda Fixa' else '-' }}</td>
             <td>
-              {% if a.type != 'renda fixa' %}
+              {% if a.type != 'Renda Fixa' %}
                   {{ "US$ {:,.2f}".format(a.price_orig) if a.is_usd else "R$ {:,.2f}".format(a.price_orig) }}
               {% else %}
                   -
@@ -412,8 +412,8 @@
             <option value="Ações BR">Ações BR</option>
             <option value="Ações US">Ações US</option>
             <option value="Fiis">Fiis</option>
-            <option value="cripto">cripto</option>
-            <option value="renda fixa">renda fixa</option>
+            <option value="Cripto">Cripto</option>
+            <option value="Renda Fixa">Renda Fixa</option>
           </select>
         </div>
         <div class="form-group">
@@ -482,7 +482,7 @@
       const type = document.getElementById('assetType').value;
       const varFields = document.getElementById('varFields');
       const fixFields = document.getElementById('fixFields');
-      if (type === 'renda fixa') {
+      if (type === 'Renda Fixa') {
         varFields.style.display = 'none';
         fixFields.style.display = 'block';
       } else {
@@ -500,7 +500,7 @@
         const vInput = document.getElementById('editValue');
         const label = document.getElementById('labelEditValue');
 
-        if (asset.type.toLowerCase() === 'renda fixa') {
+        if (asset.type() === 'Renda Fixa') {
             qInput.style.display = 'none';
             qInput.required = false;
             vInput.style.display = 'block';
@@ -527,7 +527,7 @@
     assetNameInput.addEventListener('input', function() {
         const query = this.value;
         const type = document.getElementById('assetType').value;
-        if (type.toLowerCase() === 'renda fixa') {
+        if (type === 'Renda Fixa') {
             suggestionsBox.style.display = 'none';
             tickerLoader.style.display = 'none';
             return;

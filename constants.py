@@ -2,8 +2,8 @@ class AssetType:
     ACOES_BR = "Ações BR"
     ACOES_US = "Ações US"
     FIIS = "Fiis"
-    CRIPTO = "cripto"
-    RENDA_FIXA = "renda fixa"
+    CRIPTO = "Cripto"
+    RENDA_FIXA = "Renda Fixa"
 
     @classmethod
     def list_all(cls):
