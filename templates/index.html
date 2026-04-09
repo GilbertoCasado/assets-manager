@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Rebalanceador de Carteira - Assets Manager</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -12,7 +13,8 @@
       --text: #222;
       --primary: #0b74de;
       --primary-hover: #0961b9;
-      --danger: #dc2626;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
       --success: #059669;
       --border: #e5e7eb;
       --shadow: 0 4px 12px rgba(0,0,0,0.05);
@@ -264,8 +266,12 @@
   </div>
 
   <div class="menu">
-    <button class="menu-btn" onclick="toggleFlyout('flyoutAporte')">💰 Configurar Aporte</button>
-    <button class="menu-btn" onclick="toggleFlyout('flyoutInvestimento')">➕ Novo Ativo</button>
+    <button class="menu-btn" onclick="toggleFlyout('flyoutAporte')">
+      <span class="material-symbols-outlined">savings</span> Configurar Aporte
+    </button>
+    <button class="menu-btn" onclick="toggleFlyout('flyoutInvestimento')">
+      <span class="material-symbols-outlined">add_circle</span> Novo Ativo
+    </button>
   </div>
 
   {% if result %}
@@ -344,8 +350,12 @@
             </td>
             <td>R$ {{ "{:,.2f}".format(a.new_total) }}</td>
             <td style="display: flex; gap: 5px;">
-              <button class="btn btn-sm btn-outline" onclick='openEditFlyout({{ a | tojson }})'>Editar</button>
-              <a href="{{ url_for('main.delete_asset', asset_id=a.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Tem certeza que deseja excluir este ativo?')">Excluir</a>
+              <button class="btn btn-sm btn-outline" title="Editar este ativo" onclick='openEditFlyout({{ a | tojson }})' style="padding: 6px; display: flex; align-items: center; justify-content: center;">
+                <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
+              </button>
+              <a href="{{ url_for('main.delete_asset', asset_id=a.id) }}" class="btn btn-sm btn-danger" title="Excluir este ativo" onclick="return confirm('Tem certeza que deseja excluir este ativo?')" style="padding: 6px; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+              </a>
             </td>
           </tr>
           {% endfor %}
