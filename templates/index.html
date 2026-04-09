@@ -33,7 +33,7 @@
       justify-content: center;
       gap: 12px;
       margin: 30px auto;
-      max-width: 1100px;
+      max-width: 1400px;
     }
 
     .menu-btn {
@@ -69,7 +69,7 @@
       max-width: 800px;
     }
 
-    .card-full { max-width: 1100px; }
+    .card-full { max-width: 1400px; }
 
     .flash-messages {
         max-width: 800px;
@@ -137,6 +137,17 @@
       white-space: nowrap; 
     }
     th { background: #f9fafb; font-weight: 600; color: #374151; }
+    th.sortable { cursor: pointer; position: relative; padding-right: 25px; user-select: none; }
+    th.sortable:hover { background: #f3f4f6; }
+    th.sortable::after {
+        content: '↕';
+        position: absolute;
+        right: 8px;
+        color: #9ca3af;
+        font-size: 12px;
+    }
+    th.sort-asc::after { content: '↑'; color: var(--primary); }
+    th.sort-desc::after { content: '↓'; color: var(--primary); }
 
     .row { display: flex; flex-wrap: wrap; gap: 24px; }
     .col { flex: 1; min-width: 300px; }
@@ -169,7 +180,7 @@
         border-radius: 12px;
         box-shadow: var(--shadow);
         margin: 20px auto;
-        max-width: 1100px;
+        max-width: 1400px;
     }
     .summary-item {
         flex: 1;
@@ -234,7 +245,7 @@
   </style>
 </head>
 <body>
-  <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 10px auto; padding: 0 16px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 10px auto; padding: 0 16px;">
     <div style="font-size: 14px; color: #6b7280;">
       Olá, <strong>{{ current_user.name }}</strong>
     </div>
@@ -289,18 +300,18 @@
   <div class="card card-full">
     <h3>📋 Detalhamento da Carteira</h3>
     <div style="overflow-x: auto;">
-      <table>
+      <table id="assetTable">
         <thead>
           <tr>
-            <th>Tipo</th>
-            <th>Ativo</th>
-            <th>Qtd</th>
-            <th>Preço Unit.</th>
-            <th>Peso</th>
-            <th>Alvo %</th>
-            <th>Posição (BRL)</th>
-            <th>Sugestão Aporte</th>
-            <th>Novo Total</th>
+            <th class="sortable" onclick="sortTable(0)">Tipo</th>
+            <th class="sortable" onclick="sortTable(1)">Ativo</th>
+            <th class="sortable" onclick="sortTable(2)">Qtd</th>
+            <th class="sortable" onclick="sortTable(3)">Preço Unit.</th>
+            <th class="sortable" onclick="sortTable(4)">Peso</th>
+            <th class="sortable" onclick="sortTable(5)">Alvo %</th>
+            <th class="sortable" onclick="sortTable(6)">Posição (BRL)</th>
+            <th class="sortable" onclick="sortTable(7)">Sugestão Aporte</th>
+            <th class="sortable" onclick="sortTable(8)">Novo Total</th>
             <th>Ações</th>
           </tr>
         </thead>
@@ -663,6 +674,78 @@
 
         // Inicializa o gráfico com a primeira classe disponível
         updateDetailedChart(uniqueClasses[0]);
+    }
+
+    // Lógica de Ordenação da Tabela
+    let currentSortColumn = -1;
+    let isAscending = true;
+
+    function sortTable(columnIndex) {
+        const table = document.getElementById("assetTable");
+        const tbody = table.querySelector("tbody");
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+        const headers = table.querySelectorAll("th.sortable");
+
+        // Alterna direção se clicar na mesma coluna
+        if (currentSortColumn === columnIndex) {
+            isAscending = !isAscending;
+        } else {
+            currentSortColumn = columnIndex;
+            isAscending = true;
+        }
+
+        // Atualiza classes visuais nos headers
+        headers.forEach((th, idx) => {
+            th.classList.remove("sort-asc", "sort-desc");
+            if (idx === columnIndex) {
+                th.classList.add(isAscending ? "sort-asc" : "sort-desc");
+            }
+        });
+
+        const sortedRows = rows.sort((a, b) => {
+            const cellA = a.cells[columnIndex].innerText.trim();
+            const cellB = b.cells[columnIndex].innerText.trim();
+
+            const valA = parseCellValue(cellA);
+            const valB = parseCellValue(cellB);
+
+            if (valA < valB) return isAscending ? -1 : 1;
+            if (valA > valB) return isAscending ? 1 : -1;
+            return 0;
+        });
+
+        // Re-insere as linhas ordenadas
+        tbody.innerHTML = "";
+        sortedRows.forEach(row => tbody.appendChild(row));
+    }
+
+    function parseCellValue(text) {
+        // Se for vazio ou hífen (como na Renda Fixa), retorna 0
+        if (!text || text === "-") return 0;
+
+        // Verifica se parece um número (contém dígitos ou símbolos monetários)
+        if (/[0-9]/.test(text)) {
+            let cleaned = text
+                .replace("R$", "")
+                .replace("US$", "")
+                .replace("+", "")
+                .replace("%", "")
+                .replace(/\s/g, ""); // remove espaços
+
+            // Se tiver ponto e vírgula (formato BR: 1.234,56)
+            if (cleaned.includes(".") && cleaned.includes(",")) {
+                cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+            } 
+            // Se tiver apenas vírgula (formato BR decimal: 10,50)
+            else if (cleaned.includes(",")) {
+                cleaned = cleaned.replace(",", ".");
+            }
+
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? text.toLowerCase() : num;
+        }
+
+        return text.toLowerCase();
     }
     {% endif %}
   </script>
